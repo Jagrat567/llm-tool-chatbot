@@ -2,6 +2,8 @@
 from google import genai
 from google.genai import types
 from dotenv import load_dotenv
+from datetime import datetime
+from datetime import date
 
 #loading env files
 load_dotenv()
@@ -29,8 +31,36 @@ def save_note(text):
 
     return "saved"
 
+def current_time():
+    now = datetime.now().time()
+    return now.strftime("%I:%M:%S %p")
+
+def current_date():
+    today = date.today()
+    return today.strftime("%d-%m-%Y")
+
+def current_day():
+    now = datetime.now()
+    return now.strftime("%A")
+
 
 # Tool description
+
+current_time_dec1 = {
+    "name":"current_time",
+        "description":"get the current time."
+}
+
+current_date_dec1 = {
+    "name":"current_date",
+        "description":"get the current date."
+}
+
+current_day_dec1 = {
+    "name":"current_day",
+        "description":"get the current day name like Monday."
+}
+
 weather_dec1 = {
     "name":"get_weather",
     "description":"get the current weather for a city.",
@@ -55,6 +85,8 @@ calculate_dec1 = {
     },
 }
 
+
+
 save_note_dec1 = {
     "name":"save_note",
     "description": "Save a note. Use only when the user asks to save or note something.",
@@ -69,8 +101,8 @@ save_note_dec1 = {
 
 
 config = types.GenerateContentConfig(
-    tools=[types.Tool(function_declarations=[weather_dec1, calculate_dec1, save_note_dec1])],
-    system_instruction="You are a helpful assistant. Use calculate for math, get_weather for weather, and save_note only when the user asks to save something.Use save_note only if the user says save or note. Otherwise just reply, and do not save.",
+    tools=[types.Tool(function_declarations=[weather_dec1, calculate_dec1, save_note_dec1, current_date_dec1, current_day_dec1, current_time_dec1])],
+    system_instruction="You are a helpful assistant. Use calculate for math, get_weather for weather,current_date for today's date, current_day for today's day name, current_time for current time , and save_note only when the user asks to save something.Use save_note only if the user says save or note. Otherwise just reply, and do not save.",
     max_output_tokens=1000
 )
 
@@ -91,7 +123,7 @@ while True:
         config=config
     )
 
-    tools = {"get_weather":get_weather,"calculate":calculate,"save_note":save_note}
+    tools = {"get_weather":get_weather,"calculate":calculate,"save_note":save_note, "current_time": current_time, "current_day": current_day, "current_date": current_date}
 
     for _ in range(5):
             
